@@ -8,6 +8,24 @@ func TestHello(t *testing.T) {
 	}
 }
 
+func TestThanks(t *testing.T) {
+	tests := []struct {
+		name string
+		in   string
+		want string
+	}{
+		{name: "named", in: "orthanc", want: "Thanks, orthanc!"},
+		{name: "empty name", in: "", want: "Thanks!"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := Thanks(tt.in); got != tt.want {
+				t.Errorf("Thanks(%q) = %q, want %q", tt.in, got, tt.want)
+			}
+		})
+	}
+}
+
 func TestWelcome(t *testing.T) {
 	tests := []struct {
 		name string
