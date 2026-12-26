@@ -11,3 +11,11 @@ func Hello(name string) string {
 func Goodbye(name string) string {
 	return "Goodbye, " + name + "!"
 }
+
+// Farewell returns a parting message for name, worded formally if formal is true.
+func Farewell(name string, formal bool) string {
+	if formal {
+		return "Farewell, " + name + "."
+	}
+	return "See you, " + name + "!"
+}
