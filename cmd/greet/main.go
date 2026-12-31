@@ -1,7 +1,9 @@
-// Command greet prints a greeting for the name given as its only argument.
+// Command greet prints a greeting for the name given as its argument, in upper
+// case when the -shout flag comes before the name.
 package main
 
 import (
+	"flag"
 	"fmt"
 	"io"
 	"os"
@@ -15,13 +17,25 @@ func main() {
 }
 
 // run greets the name in args on stdout and returns the process's exit code:
-// 0, or 2 with an error on stderr unless args is exactly one non-blank name.
+// 0, or 2 with usage on stderr unless args is exactly one non-blank name after
+// any flags.
 func run(args []string, stdout, stderr io.Writer) int {
-	if len(args) != 1 || strings.TrimSpace(args[0]) == "" {
-		fmt.Fprintln(stderr, "greet: want exactly one non-blank name")
-		fmt.Fprintln(stderr, "usage: greet <name>")
+	fs := flag.NewFlagSet("greet", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	fs.Usage = func() { fmt.Fprintln(stderr, "usage: greet [-shout] <name>") }
+	shout := fs.Bool("shout", false, "print the greeting in upper case")
+	if err := fs.Parse(args); err != nil {
 		return 2
 	}
-	fmt.Fprintln(stdout, greet.Hello(args[0]))
+	if fs.NArg() != 1 || strings.TrimSpace(fs.Arg(0)) == "" {
+		fmt.Fprintln(stderr, "greet: want exactly one non-blank name")
+		fs.Usage()
+		return 2
+	}
+	greeting := greet.Hello(fs.Arg(0))
+	if *shout {
+		greeting = strings.ToUpper(greeting)
+	}
+	fmt.Fprintln(stdout, greeting)
 	return 0
 }
