@@ -1,4 +1,0 @@
-# Temporary, for the 0.7.0 stop check. Delete afterwards.
-lanes:
-  building:
-    timeout: 10m
