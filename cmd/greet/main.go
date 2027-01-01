@@ -1,5 +1,6 @@
 // Command greet prints a greeting for the name given as its argument, in upper
-// case when the -shout flag comes before the name.
+// case when the -shout flag comes before the name. With -version it prints
+// "greet dev" instead.
 package main
 
 import (
@@ -18,14 +19,20 @@ func main() {
 
 // run greets the name in args on stdout and returns the process's exit code:
 // 0, or 2 with usage on stderr unless args is exactly one non-blank name after
-// any flags.
+// any flags. With -version it prints "greet dev" and returns 0 without needing
+// a name.
 func run(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("greet", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	fs.Usage = func() { fmt.Fprintln(stderr, "usage: greet [-shout] <name>") }
+	fs.Usage = func() { fmt.Fprintln(stderr, "usage: greet [-shout] <name> | greet -version") }
 	shout := fs.Bool("shout", false, "print the greeting in upper case")
+	version := fs.Bool("version", false, "print the version and exit")
 	if err := fs.Parse(args); err != nil {
 		return 2
+	}
+	if *version {
+		fmt.Fprintln(stdout, "greet dev")
+		return 0
 	}
 	if fs.NArg() != 1 || strings.TrimSpace(fs.Arg(0)) == "" {
 		fmt.Fprintln(stderr, "greet: want exactly one non-blank name")
